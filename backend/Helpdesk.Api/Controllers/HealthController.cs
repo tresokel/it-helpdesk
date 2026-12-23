@@ -1,17 +1,28 @@
+using Helpdesk.Api.Data;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Helpdesk.Api.Controllers;
 
-[ApiController] //enables automatic JSON binding and validation
-[Route("api/[controller]")] //"[controller]" turns HealthController -> /api/health
+[ApiController]
+[Route("api/[controller]")]
 public class HealthController : ControllerBase
 {
-    [HttpGet] //responds to GET /api/health
-    public IActionResult Check()
+    private readonly AppDbContext _db;
+
+    public HealthController(AppDbContext db)
     {
+        _db = db;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Check()
+    {
+        var connected = await _db.Database.CanConnectAsync();
+
         return Ok(new
         {
-            status = "Healthy",
+            status = connected ? "Healthy" : "Degraded",
+            database = connected ? "Connected (PostgreSQL)" : "Disconnected",
             company = "PT. Treemas Solusi Utama",
             timeUtc = DateTime.UtcNow
         });
