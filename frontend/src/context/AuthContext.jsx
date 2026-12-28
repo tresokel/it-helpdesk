@@ -1,45 +1,73 @@
-import { createContext, useContext, useState } from 'react'
-import { DEMO_USERS } from '../data/mockData'
+import { createContext, useContext, useEffect, useState } from 'react'
+import api, { TOKEN_KEY, USER_KEY } from '../api/client'
 
 const AuthContext = createContext(null)
-const STORAGE_KEY = 'helpdesk_user'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    return saved ? JSON.parse(saved) : null
+    try {
+      const saved = localStorage.getItem(USER_KEY)
+      return saved ? JSON.parse(saved) : null
+    } catch {
+      return null
+    }
   })
 
-  // Sementara cek ke DEMO_USERS. Nanti diganti call POST /api/auth/login
-  const login = (email, password) => {
-    const found = DEMO_USERS.find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase() && u.password === password,
-    )
+  useEffect(() => {
+    const token = localStorage.getItem(TOKEN_KEY)
+    if (!token) return
 
-    if (!found) {
-      return { ok: false, message: 'Email atau password salah.' }
+    api
+      .get('/auth/me')
+      .then((res) => {
+        setUser(res.data)
+        localStorage.setItem(USER_KEY, JSON.stringify(res.data))
+      })
+      .catch(() => {
+        // Jika token sudah expired/invalid, interceptor 401 akan bersihkan storage
+      })
+  }, [])
+
+  const saveSession = ({ token, user: profile }) => {
+    localStorage.setItem(TOKEN_KEY, token)
+    localStorage.setItem(USER_KEY, JSON.stringify(profile))
+    setUser(profile)
+  }
+
+  const login = async (email, password) => {
+    try {
+      const res = await api.post('/auth/login', { email, password })
+      saveSession(res.data)
+      return { ok: true }
+    } catch (err) {
+      return {
+        ok: false,
+        message: err.response?.data?.message || 'Gagal login. Pastikan backend sedang berjalan.',
+      }
     }
+  }
 
-    const safeUser = {
-      id: found.id,
-      name: found.name,
-      email: found.email,
-      role: found.role,
-      department: found.department,
+  const register = async (payload) => {
+    try {
+      const res = await api.post('/auth/register', payload)
+      saveSession(res.data)
+      return { ok: true }
+    } catch (err) {
+      return {
+        ok: false,
+        message: err.response?.data?.message || 'Registrasi gagal.',
+      }
     }
-
-    setUser(safeUser)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(safeUser))
-    return { ok: true }
   }
 
   const logout = () => {
+    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_KEY)
     setUser(null)
-    localStorage.removeItem(STORAGE_KEY)
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   )

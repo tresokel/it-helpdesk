@@ -1,6 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
-import { TicketProvider } from './context/TicketContext'
 import AppLayout from './components/AppLayout'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
@@ -44,11 +43,9 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
-      <TicketProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </TicketProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
     </AuthProvider>
   )
 }

@@ -66,8 +66,8 @@ export default function AppLayout() {
 
       <div className="border-t border-slate-200 p-4">
         <div className="mb-3 rounded-lg bg-slate-50 p-3 border border-slate-200">
-          <p className="text-sm font-semibold text-slate-900 truncate">{user.name}</p>
-          <p className="text-xs text-slate-500 truncate">{user.department}</p>
+          <p className="text-sm font-semibold text-slate-900 truncate">{user.fullName}</p>
+          <p className="text-xs text-slate-500 truncate">{user.departmentName || user.jobTitle || '-'}</p>
           <span className="mt-2 inline-block rounded-md bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
             {user.role}
           </span>
