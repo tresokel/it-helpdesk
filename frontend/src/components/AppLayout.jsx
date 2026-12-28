@@ -1,22 +1,25 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { Headset, LayoutDashboard, LogOut, Menu, PlusCircle, Ticket, X } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { ROLES } from '../data/mockData'
+import { Headset, LayoutDashboard, LogOut, Menu, PlusCircle, Ticket, Users, X } from 'lucide-react'
 
 export default function AppLayout() {
   const { user, logout } = useAuth()
   const [menuOpen, setMenuOpen] = useState(false)
 
   const navItems = [
-    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    {
-      to: '/tickets',
-      label: user.role === ROLES.EMPLOYEE ? 'Tiket Saya' : 'Semua Tiket',
-      icon: Ticket,
-    },
-    { to: '/tickets/new', label: 'Buat Tiket', icon: PlusCircle },
-  ]
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  {
+    to: '/tickets',
+    label: user.role === ROLES.EMPLOYEE ? 'Tiket Saya' : 'Semua Tiket',
+    icon: Ticket,
+  },
+  { to: '/tickets/new', label: 'Buat Tiket', icon: PlusCircle },
+  ...(user.role === ROLES.ADMIN
+    ? [{ to: '/users', label: 'Kelola User', icon: Users }]
+    : []),
+]
 
   const linkClass = ({ isActive }) =>
     `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${

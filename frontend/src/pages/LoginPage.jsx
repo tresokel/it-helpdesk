@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Headset, Loader2, LogIn } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { Link, useNavigate } from 'react-router-dom'
 
 const SEED_ACCOUNTS = [
   { role: 'Employee', email: 'budi.santoso@treemas.com', password: 'Treemas123!' },
@@ -102,6 +102,12 @@ export default function LoginPage() {
             )}
           </button>
         </form>
+        <p className="mt-4 text-center text-sm text-slate-600">
+          Belum punya akun?{' '}
+          <Link to="/register" className="font-semibold text-blue-600 hover:text-blue-700">
+            Daftar sekarang
+          </Link>
+        </p>
 
         <div className="mt-6 pt-5 border-t border-slate-200">
           <p className="text-xs font-medium text-slate-500 mb-2">
